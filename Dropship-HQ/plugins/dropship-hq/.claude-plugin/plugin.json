@@ -1,0 +1,9 @@
+{
+  "name": "dropship-hq",
+  "version": "1.0.0",
+  "description": "The full dropshipping operation as one plugin — hunt products, validate them, source and price them, brand them, generate the image bank, build the store, find and schedule content, launch and optimize Meta ads, and keep every decision in one shared memory.",
+  "author": {
+    "name": "Liam Carlin"
+  },
+  "keywords": ["dropshipping", "shopify", "meta-ads", "tiktok", "ecommerce", "product-research", "dsers"]
+}

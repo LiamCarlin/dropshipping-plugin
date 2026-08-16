@@ -1,0 +1,7 @@
+{
+  "currency": "USD",
+  "timezone": "America/New_York",
+  "defaultDailyBudget": 50,
+  "targetRoas": 2.0,
+  "createdAt": null
+}

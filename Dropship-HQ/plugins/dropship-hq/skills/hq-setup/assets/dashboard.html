@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dropship HQ</title>
+<style>
+:root{
+  --surface-1:#fcfcfb; --plane:#f9f9f7;
+  --ink-1:#0b0b0b; --ink-2:#52514e; --ink-3:#898781;
+  --grid:#e1e0d9; --axis:#c3c2b7; --ring:rgba(11,11,11,0.10);
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s7:#4a3aa7;
+  --good:#0ca30c; --warn:#fab219; --crit:#d03b3b; --good-text:#006300;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
+  --font:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+:root[data-theme="dark"]{
+  --surface-1:#1a1a19; --plane:#0d0d0d;
+  --ink-1:#ffffff; --ink-2:#c3c2b7; --ink-3:#898781;
+  --grid:#2c2c2a; --axis:#383835; --ring:rgba(255,255,255,0.10);
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s7:#9085e9;
+  --good-text:#0ca30c;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--plane);color:var(--ink-1);font-family:var(--font);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app{display:grid;grid-template-columns:216px 1fr;min-height:100vh}
+a{color:inherit}
+
+/* sidebar */
+.side{background:var(--surface-1);border-right:1px solid var(--ring);padding:18px 0;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.brand{padding:0 18px 14px;display:flex;align-items:center;gap:9px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--s3);flex:none}
+.brand b{font-size:14px;letter-spacing:-.01em}
+.navlbl{padding:13px 18px 5px;font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-3);font-weight:600}
+.nav a{display:flex;align-items:center;gap:10px;padding:6.5px 18px;color:var(--ink-2);text-decoration:none;font-size:13.5px;border-left:2px solid transparent;cursor:pointer}
+.nav a:hover{background:color-mix(in srgb,var(--ink-1) 5%,transparent);color:var(--ink-1)}
+.nav a.on{color:var(--ink-1);border-left-color:var(--s1);background:color-mix(in srgb,var(--s1) 10%,transparent);font-weight:550}
+.nav a .ic{width:16px;text-align:center;opacity:.75;font-size:12px}
+.nav a .cnt{margin-left:auto;font-size:11px;border-radius:9px;padding:1px 6px;font-weight:600;background:color-mix(in srgb,var(--ink-1) 10%,transparent);color:var(--ink-2)}
+.nav a .cnt.hot{background:var(--crit);color:#fff}
+.side-foot{margin-top:auto;padding:14px 18px 0;border-top:1px solid var(--ring)}
+.btn-launch{width:100%;background:var(--s1);color:#fff;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.btn-launch:hover{filter:brightness(1.08)}
+.btn-launch small{display:block;font-family:var(--mono);font-size:10px;opacity:.85;font-weight:400;margin-top:2px}
+
+/* top */
+.main{display:flex;flex-direction:column;min-width:0}
+.top{display:flex;align-items:center;gap:12px;padding:13px 26px;border-bottom:1px solid var(--ring);background:var(--surface-1);position:sticky;top:0;z-index:20}
+.top h1{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.chipbar{display:flex;gap:6px;margin-left:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--ring);background:transparent;color:var(--ink-2);border-radius:999px;padding:4px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+.chip.on{background:var(--ink-1);color:var(--plane);border-color:var(--ink-1);font-weight:550}
+.top .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.stamp{font-size:12px;color:var(--ink-3);text-align:right;line-height:1.3}
+.stamp b{display:block;color:var(--ink-2);font-weight:550}
+.btn{border:1px solid var(--ring);background:var(--surface-1);color:var(--ink-1);border-radius:8px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:color-mix(in srgb,var(--ink-1) 6%,transparent)}
+.btn.pri{background:var(--s1);border-color:var(--s1);color:#fff;font-weight:550}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:5px 10px;font-size:12px;justify-content:center}
+.btn.copied{background:var(--good)!important;border-color:var(--good)!important;color:#fff!important}
+
+.wrap{padding:20px 26px 70px;max-width:1460px;width:100%}
+.sec{margin-bottom:24px}
+.sechead{display:flex;align-items:baseline;gap:10px;margin-bottom:11px;flex-wrap:wrap}
+.sechead h2{font-size:13px;font-weight:650;letter-spacing:-.005em}
+.sechead .sub{font-size:12px;color:var(--ink-3)}
+
+/* empty state */
+.empty{background:var(--surface-1);border:1px dashed var(--ring);border-radius:14px;padding:38px 28px;text-align:center}
+.empty .big{font-size:15px;font-weight:600;margin-bottom:6px}
+.empty p{font-size:13px;color:var(--ink-2);max-width:520px;margin:0 auto 14px}
+.skillcall{font-family:var(--mono);font-size:12px;background:color-mix(in srgb,var(--s1) 11%,transparent);border:1px solid color-mix(in srgb,var(--s1) 30%,transparent);color:var(--s1);border-radius:6px;padding:3px 9px;display:inline-block;letter-spacing:-.01em;cursor:pointer}
+.skillcall:hover{background:color-mix(in srgb,var(--s1) 20%,transparent)}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.tile{background:var(--surface-1);border:1px solid var(--ring);border-radius:12px;padding:14px 15px}
+.tile .lbl{font-size:11.5px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;font-weight:600;display:flex;align-items:center;gap:5px}
+.tile .val{font-size:26px;font-weight:600;letter-spacing:-.025em;margin-top:5px;line-height:1.1}
+.tile .foot{margin-top:7px;font-size:12px;color:var(--ink-2)}
+.src{font-size:9.5px;font-family:var(--mono);color:var(--ink-3);border:1px solid var(--ring);border-radius:4px;padding:0 4px;font-weight:400;letter-spacing:0;text-transform:none}
+.delta.up{color:var(--good-text);font-weight:600}.delta.down{color:var(--crit);font-weight:600}
+
+/* decisions */
+.decks{display:flex;flex-direction:column;gap:9px}
+.dcard{background:var(--surface-1);border:1px solid var(--ring);border-radius:12px;padding:13px 15px;display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:start;border-left:3px solid var(--ink-3)}
+.dcard.critical{border-left-color:var(--crit)} .dcard.warning{border-left-color:var(--warn)}
+.dcard.good{border-left-color:var(--good)} .dcard.info{border-left-color:var(--s1)}
+.dico{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none;margin-top:1px}
+.critical .dico{background:color-mix(in srgb,var(--crit) 16%,transparent);color:var(--crit)}
+.warning .dico{background:color-mix(in srgb,var(--warn) 22%,transparent);color:#8a6000}
+:root[data-theme="dark"] .warning .dico{color:var(--warn)}
+.good .dico{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
+.info .dico{background:color-mix(in srgb,var(--s1) 16%,transparent);color:var(--s1)}
+.dbody .t{font-size:13.5px;font-weight:600}
+.dbody .m{font-size:12.5px;color:var(--ink-2);margin-top:3px}
+.dmeta{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
+.pill{font-size:11px;border:1px solid var(--ring);border-radius:6px;padding:2px 7px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.dact{display:flex;flex-direction:column;gap:6px;min-width:120px}
+
+/* grids */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.card{background:var(--surface-1);border:1px solid var(--ring);border-radius:12px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.card:hover{border-color:var(--s1)}
+.card .thumb{aspect-ratio:1;background:var(--grid);background-size:cover;background-position:center;position:relative}
+.card .badge{position:absolute;top:7px;left:7px;font-size:10px;font-weight:650;padding:2px 6px;border-radius:5px;background:rgba(0,0,0,.62);color:#fff;backdrop-filter:blur(4px)}
+.card .score{position:absolute;top:7px;right:7px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;background:rgba(0,0,0,.62);color:#fff;font-variant-numeric:tabular-nums}
+.card .body{padding:9px 10px}
+.card .nm{font-size:12.5px;font-weight:600;line-height:1.3}
+.card .sg{font-size:11px;color:var(--ink-3);margin-top:3px}
+.card .pr{font-size:11.5px;margin-top:5px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(7,minmax(150px,1fr));gap:9px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--surface-1);border:1px solid var(--ring);border-radius:12px;padding:10px;min-height:110px}
+.colhead{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.colhead .n{font-size:11.5px;font-weight:650}
+.colhead .c{margin-left:auto;font-size:11px;color:var(--ink-3)}
+.stagebar{height:2px;border-radius:2px;margin-bottom:8px}
+.colskill{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);margin-bottom:8px;display:block}
+.pcard{background:var(--plane);border:1px solid var(--ring);border-radius:9px;padding:9px;margin-bottom:7px}
+.pcard .pn{font-size:12.5px;font-weight:600;line-height:1.25}
+.pcard .ps{font-size:11px;color:var(--ink-3);margin-top:3px}
+.pcard .pr{font-size:11.5px;margin-top:6px;font-weight:600;font-variant-numeric:tabular-nums}
+
+.panel{background:var(--surface-1);border:1px solid var(--ring);border-radius:12px;padding:16px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);font-weight:650;padding:0 8px 7px;border-bottom:1px solid var(--ring)}
+td{padding:8px;border-bottom:1px solid var(--grid);color:var(--ink-2);font-variant-numeric:tabular-nums}
+td.n{color:var(--ink-1);font-weight:550;font-variant-numeric:normal}
+tr:last-child td{border-bottom:0}
+.tag{font-size:10.5px;font-weight:650;padding:2px 7px;border-radius:5px;display:inline-block}
+
+/* workflow */
+.wfstage{margin-bottom:18px}
+.wfstage h3{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);font-weight:650;margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.wfstage h3::after{content:"";flex:1;height:1px;background:var(--ring)}
+.wfrow{background:var(--surface-1);border:1px solid var(--ring);border-radius:11px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:190px 1fr auto;gap:14px;align-items:start}
+.wfrow .nm{display:block;font-family:var(--mono);font-size:12.5px;color:var(--s1);font-weight:600}
+.wfrow .nm small{display:block;font-family:var(--font);font-size:10.5px;color:var(--ink-3);font-weight:400;margin-top:3px}
+.wfrow .ds{font-size:12.5px;color:var(--ink-2)}
+.wfrow .ds b{color:var(--ink-1);font-weight:600}
+@media(max-width:900px){.wfrow{grid-template-columns:1fr}.board{grid-template-columns:repeat(7,150px)}}
+
+.tt{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--ring);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transition:opacity .1s;z-index:99;font-variant-numeric:tabular-nums}
+.tt b{display:block;font-size:11px;color:var(--ink-3);margin-bottom:4px}
+.tt .r{display:flex;gap:8px;margin-top:2px}.tt .r span{margin-left:auto;font-weight:600;color:var(--ink-1)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><span class="dot"></span><b>Dropship HQ</b></div>
+  <div class="navlbl">Operate</div>
+  <nav class="nav" id="nav-op"></nav>
+  <div class="navlbl">Stages</div>
+  <nav class="nav" id="nav-st"></nav>
+  <div class="navlbl">Reference</div>
+  <nav class="nav" id="nav-rf"></nav>
+  <div class="side-foot">
+    <button class="btn-launch" onclick="cp(this,'/product-hunt')">＋ Find products<small>/product-hunt</small></button>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <h1 id="title">Today</h1>
+    <div class="chipbar" id="stores"></div>
+    <div class="right">
+      <span class="stamp" id="stamp"></span>
+      <button class="btn" onclick="toggleTheme()">◐</button>
+      <button class="btn pri" onclick="cp(this,'/hq-refresh')">↻ Refresh now</button>
+    </div>
+  </header>
+  <div class="wrap" id="view"></div>
+</div>
+</div>
+<div class="tt" id="tt"></div>
+
+<script>
+/* ---------- data ---------- */
+const HQ = window.HQ || {};
+const S = {
+  stores:   HQ.stores   || [],
+  products: HQ.products  || [],
+  hunt:     HQ.hunt      || [],
+  decisions:HQ.decisions || [],
+  money:    HQ.money     || null,
+  series:   HQ.series    || null,
+  suppliers:HQ.suppliers || [],
+  creative: HQ.creative  || [],
+  social:   HQ.social    || [],
+  ads:      HQ.ads       || [],
+  vault:    HQ.vault     || {},
+  syncedAt: HQ.syncedAt  || null,
+  sources:  HQ.sources   || {}
+};
+let store = 'all';
+
+/* ---------- nav ---------- */
+const NAV_OP = [
+  {id:'today',    ic:'◆', label:'Today',   count:()=>S.decisions.length, hot:true},
+  {id:'money',    ic:'$', label:'Money'},
+  {id:'pipeline', ic:'▦', label:'Pipeline', count:()=>vis(S.products).length}
+];
+const NAV_ST = [
+  {id:'hunt',     ic:'⌕', label:'1 · Find',    count:()=>S.hunt.filter(h=>h.status!=='dismissed').length},
+  {id:'sourcing', ic:'◈', label:'2 · Source',  count:()=>S.suppliers.length},
+  {id:'brand',    ic:'✦', label:'3 · Brand'},
+  {id:'images',   ic:'▣', label:'4 · Images'},
+  {id:'store',    ic:'▤', label:'5 · Store'},
+  {id:'social',   ic:'@', label:'6 · Social'},
+  {id:'ads',      ic:'◉', label:'7 · Ads'}
+];
+const NAV_RF = [
+  {id:'vault',    ic:'🔑', label:'Vault'},
+  {id:'workflow', ic:'⚙', label:'Workflow'}
+];
+function drawNav(){
+  const build=(el,items)=>{
+    el.innerHTML = items.map(i=>{
+      const n = i.count ? i.count() : null;
+      const hot = i.hot && n ? ' hot' : '';
+      return `<a data-v="${i.id}" class="${route===i.id?'on':''}">
+        <span class="ic">${i.ic}</span>${i.label}
+        ${n ? `<span class="cnt${hot}">${n}</span>` : ''}</a>`;
+    }).join('');
+    el.querySelectorAll('a').forEach(a=>a.onclick=()=>go(a.dataset.v));
+  };
+  build(document.getElementById('nav-op'), NAV_OP);
+  build(document.getElementById('nav-st'), NAV_ST);
+  build(document.getElementById('nav-rf'), NAV_RF);
+}
+
+/* ---------- helpers ---------- */
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money = n => n==null ? '—' : '$'+Number(n).toLocaleString(undefined,{maximumFractionDigits:0});
+const vis = arr => store==='all' ? arr : arr.filter(x=>x.store===store);
+function cp(btn,text){
+  navigator.clipboard.writeText(text).then(()=>{
+    const o=btn.innerHTML; btn.innerHTML='✓ Copied — paste into Claude';
+    btn.classList.add('copied');
+    setTimeout(()=>{btn.innerHTML=o;btn.classList.remove('copied')},1700);
+  });
+}
+function toggleTheme(){
+  const r=document.documentElement;
+  r.dataset.theme = r.dataset.theme==='dark' ? 'light' : 'dark';
+}
+function emptyState(title,body,call){
+  return `<div class="empty">
+    <div class="big">${esc(title)}</div>
+    <p>${body}</p>
+    <span class="skillcall" onclick="cp(this,'${call}')">${esc(call)}</span>
+  </div>`;
+}
+
+/* ---------- views ---------- */
+const V = {};
+
+V.today = () => {
+  const d = vis(S.decisions);
+  if(!d.length) return emptyState(
+    'Nothing needs your attention',
+    S.products.length
+      ? 'No open decisions. The queue rebuilds on every refresh — twice a day, or whenever you hit Refresh now.'
+      : 'No products in HQ yet. Start by finding some, then work down the stages in the sidebar.',
+    S.products.length ? '/hq-refresh' : '/product-hunt');
+  const ico = {critical:'✕',good:'↑',warning:'!',info:'◆'};
+  return `<div class="sec"><div class="sechead"><h2>Today's decisions</h2>
+    <span class="sub">${d.length} open · sorted by money at risk</span></div>
+    <div class="decks">${d.map(x=>`
+      <div class="dcard ${esc(x.severity)}">
+        <div class="dico">${ico[x.severity]||'◆'}</div>
+        <div class="dbody">
+          <div class="t">${esc(x.title)}</div>
+          <div class="m">${esc(x.detail)}</div>
+          <div class="dmeta">${(x.meta||[]).map(m=>`<span class="pill">${esc(m)}</span>`).join('')}</div>
+          ${x.skillCall?`<div style="margin-top:9px"><span class="skillcall" onclick="cp(this,'${esc(x.skillCall)}')">${esc(x.skillCall)}</span></div>`:''}
+        </div>
+        <div class="dact">${x.skillCall?`<button class="btn sm pri" onclick="cp(this,'${esc(x.skillCall)}')">Copy call</button>`:''}</div>
+      </div>`).join('')}</div></div>`;
+};
+
+V.money = () => {
+  const m = S.money;
+  if(!m) return emptyState('No sales data yet',
+    'Money appears once a store is live and <code>/sales-sync</code> has run. Shopify is the source of truth for revenue; Meta for spend.',
+    '/sales-sync');
+  const tile=(lbl,val,foot,src)=>`<div class="tile">
+    <div class="lbl">${lbl}${src?` <span class="src">${src}</span>`:''}</div>
+    <div class="val">${val}</div><div class="foot">${foot||''}</div></div>`;
+  const roas = (m.revenue&&m.spend) ? (m.revenue/m.spend).toFixed(2) : '—';
+  return `<div class="sec"><div class="sechead"><h2>Money</h2><span class="sub">Last 7 days</span></div>
+    <div class="tiles">
+      ${tile('Ad spend', money(m.spend), 'from Meta', 'meta')}
+      ${tile('Revenue', money(m.revenue), 'from Shopify', 'shopify')}
+      ${tile('True ROAS', roas, m.breakEvenRoas?`break-even ${m.breakEvenRoas}`:'Shopify rev ÷ Meta spend')}
+      ${tile('Net profit', money(m.net), 'after COGS + fees')}
+      ${tile('Orders', m.orders??'—', m.aov?`AOV ${money(m.aov)}`:'')}
+    </div></div>
+    ${S.series?chartBlock():''}`;
+};
+
+V.pipeline = () => {
+  const P = vis(S.products);
+  const stages = [
+    ['researching','Researching','/product-check','var(--ink-3)'],
+    ['sourcing','Sourcing','/product-source','var(--s7)'],
+    ['store_built','Store','/store-build','var(--s7)'],
+    ['creative','Creative','/creative-find','var(--s4)'],
+    ['testing','Testing','/ads-run','var(--s1)'],
+    ['scaling','Scaling','/ads-optimize','var(--good)'],
+    ['killed','Killed','archive','var(--crit)']
+  ];
+  if(!P.length) return emptyState('No products yet',
+    'Products appear here as they move through the pipeline. Every column is a skill — the one that moves a product to the next stage.',
+    '/product-hunt');
+  return `<div class="sec"><div class="sechead"><h2>Pipeline</h2>
+    <span class="sub">Every stage is a skill</span></div>
+    <div class="board">${stages.map(([k,label,call,col])=>{
+      const items=P.filter(p=>p.stage===k);
+      return `<div class="col">
+        <div class="colhead"><span class="n">${label}</span><span class="c">${items.length}</span></div>
+        <div class="stagebar" style="background:${col}"></div>
+        <code class="colskill">${call}</code>
+        ${items.map(p=>`<div class="pcard">
+          <div class="pn">${esc(p.name)}</div>
+          <div class="ps">${esc(p.store||'')}${p.spend!=null?` · ${money(p.spend)}`:''}</div>
+          ${p.roas!=null?`<div class="pr" style="color:${p.roas>=2?'var(--good-text)':'var(--crit)'}">ROAS ${p.roas}</div>`:''}
+        </div>`).join('')}
+      </div>`;}).join('')}</div></div>`;
+};
+
+V.hunt = () => {
+  const items = S.hunt.filter(h=>h.status!=='dismissed');
+  if(!items.length) return emptyState('The product page is empty',
+    'Run a hunt to fill this with 200–400 candidates, bucketed by why they surfaced — going viral, selling in volume, newly scaling ads, seasonal, last year\'s window, and early upcomers.',
+    '/product-hunt');
+  const buckets=[...new Set(items.flatMap(i=>i.bucket||[]))];
+  return `<div class="sec">
+    <div class="sechead"><h2>Product Hunt</h2>
+      <span class="sub">${items.length} candidates · filtered only for liability</span></div>
+    <div class="chipbar" style="margin:0 0 12px">
+      <button class="chip on" onclick="filterHunt(this,'all')">All</button>
+      ${buckets.map(b=>`<button class="chip" onclick="filterHunt(this,'${esc(b)}')">${esc(b)}</button>`).join('')}
+    </div>
+    <div class="cards" id="huntgrid">${items.map(h=>`
+      <div class="card" data-b="${esc((h.bucket||[]).join(','))}" onclick="window.open('${esc(h.sourceUrl)}','_blank')">
+        <div class="thumb" style="background-image:url('${esc(h.imageUrl||'')}')">
+          ${(h.bucket||[])[0]?`<span class="badge">${esc(h.bucket[0])}</span>`:''}
+          ${h.huntScore!=null?`<span class="score">${h.huntScore}</span>`:''}
+        </div>
+        <div class="body">
+          <div class="nm">${esc(h.name)}</div>
+          <div class="sg">${esc(h.signal||'')}</div>
+          <div class="pr">${esc(h.priceObserved||'')}</div>
+        </div>
+      </div>`).join('')}</div>
+    <div style="margin-top:14px">
+      <span class="skillcall" onclick="cp(this,'/product-check --products ')">/product-check --products …</span>
+      <span style="font-size:12px;color:var(--ink-3);margin-left:8px">— research the ones you save</span>
+    </div></div>`;
+};
+function filterHunt(btn,b){
+  document.querySelectorAll('.chipbar .chip').forEach(c=>c.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('#huntgrid .card').forEach(c=>{
+    c.classList.toggle('hide', b!=='all' && !(c.dataset.b||'').split(',').includes(b));
+  });
+}
+
+V.sourcing = () => {
+  if(!S.suppliers.length) return emptyState('No supplier options yet',
+    'Sourcing finds 8–15 listings including close variants, vets them against sold count, stock, ship time and rating, sets the retail price and tiers, then shows them here with live links. You pick one.',
+    '/product-source');
+  return `<div class="sec"><div class="sechead"><h2>Suppliers</h2>
+    <span class="sub">${S.suppliers.length} candidates — open the listing before choosing</span></div>
+    <div class="cards">${S.suppliers.map(s=>`
+      <div class="card" onclick="window.open('${esc(s.listingUrl)}','_blank')">
+        <div class="thumb" style="background-image:url('${esc(s.imageUrl||'')}')">
+          <span class="badge">${esc(s.platform||'')}</span>
+          ${s.markup?`<span class="score">${esc(s.markup)}×</span>`:''}</div>
+        <div class="body">
+          <div class="nm">${esc(s.supplier||'Supplier')}</div>
+          <div class="sg">${s.unitsSold?Number(s.unitsSold).toLocaleString()+' sold':''}${s.shipDays?` · ${s.shipDays}d`:''}</div>
+          <div class="pr">${money(s.unitCost)} → BE CPA ${money(s.breakEvenCPA)}</div>
+        </div>
+      </div>`).join('')}</div></div>`;
+};
+
+V.brand = () => stageStub('Brand', S.products.some(p=>p.brand),
+  'Three complete brand directions get generated for you to choose from — names, palette, type, voice, a written hero headline, and a logo prompt each.',
+  '/brand-kit',
+  ()=>`<div class="cards">${S.products.filter(p=>p.brand).map(p=>`
+    <div class="card"><div class="thumb" style="background:${esc(p.brand.ground||'var(--grid)')}"></div>
+    <div class="body"><div class="nm">${esc(p.brand.name||p.name)}</div>
+    <div class="sg">${esc(p.brand.positioning||'')}</div></div></div>`).join('')}</div>`);
+
+V.images = () => stageStub('Images', S.creative.some(c=>c.kind==='image'),
+  'Three test images confirm the brand lands, then a ~50-shot plan gets generated in parallel — with people using the product as the largest group.',
+  '/image-bank',
+  ()=>`<div class="cards">${S.creative.filter(c=>c.kind==='image').map(c=>`
+    <div class="card"><div class="thumb" style="background-image:url('${esc(c.path)}')"></div>
+    <div class="body"><div class="sg">${esc(c.slot||'')}</div></div></div>`).join('')}</div>`);
+
+V.store = () => stageStub('Store', S.stores.some(s=>s.shopifyUrl),
+  'Store setup gets checkout working — markets, currency, DSers import, shipping, taxes, policies. Then the build ships an entire site as a theme zip you upload.',
+  '/store-setup',
+  ()=>`<div class="panel"><table><thead><tr><th>Store</th><th>URL</th><th>Status</th></tr></thead>
+    <tbody>${S.stores.map(s=>`<tr><td class="n">${esc(s.name)}</td>
+    <td><a href="${esc(s.shopifyUrl)}" target="_blank">${esc(s.domain||s.shopifyUrl||'—')}</a></td>
+    <td>${esc(s.status||'—')}</td></tr>`).join('')}</tbody></table></div>`);
+
+V.social = () => stageStub('Social', S.social.length,
+  'You create and name the accounts; the profiles get built out. Then clips get scheduled four times a day at randomised times, a different caption on every post.',
+  '/social-connect',
+  ()=>`<div class="panel"><table><thead><tr><th>Platform</th><th>Handle</th><th>Type</th><th>Scheduled</th></tr></thead>
+    <tbody>${S.social.map(a=>`<tr><td class="n">${esc(a.platform)}</td>
+    <td><a href="${esc(a.profileUrl)}" target="_blank">${esc(a.handle)}</a></td>
+    <td>${esc(a.accountType||'—')}</td><td>${a.postsScheduled??0}</td></tr>`).join('')}</tbody></table></div>`);
+
+V.ads = () => stageStub('Ads', S.ads.length,
+  'Set up the Meta foundation once, then launch. Campaigns publish paused for your review, and the optimizer explains why winners win — not just which to kill.',
+  '/ads-setup',
+  ()=>`<div class="panel"><table><thead><tr><th>Campaign</th><th>Ad set</th><th>Spend</th><th>CPA</th><th>ROAS</th><th>Status</th></tr></thead>
+    <tbody>${S.ads.map(a=>`<tr><td class="n">${esc(a.campaign)}</td><td>${esc(a.adSet||'—')}</td>
+    <td>${money(a.spend)}</td><td>${money(a.cpa)}</td>
+    <td style="color:${a.roas>=2?'var(--good-text)':'var(--crit)'};font-weight:650">${a.roas??'—'}</td>
+    <td>${esc(a.status||'')}</td></tr>`).join('')}</tbody></table></div>`);
+
+function stageStub(name, has, blurb, call, render){
+  if(!has) return emptyState(`${name} — nothing yet`, blurb, call);
+  return `<div class="sec"><div class="sechead"><h2>${name}</h2></div>${render()}</div>`;
+}
+
+V.vault = () => {
+  const v=S.vault, keys=Object.keys(v);
+  if(!keys.length) return emptyState('Vault is empty',
+    'IDs and references only — pixel, ad account, Business Manager, Page, store URL, theme, catalogue. Never secrets. Populated as each stage completes.',
+    '/hq-new-store');
+  return keys.map(k=>`<div class="sec"><div class="sechead"><h2>${esc(k)}</h2></div>
+    <div class="panel"><table><tbody>${Object.entries(v[k]).map(([a,b])=>`
+      <tr><td class="n" style="width:230px">${esc(a)}</td>
+      <td style="font-family:var(--mono);font-size:11.5px">${b==null?'<span style="color:var(--ink-3)">not set</span>':esc(b)}</td></tr>`).join('')}
+    </tbody></table></div></div>`).join('');
+};
+
+const WORKFLOW = [
+  ['Find',[
+    ['/product-hunt','harvester','Sweeps six buckets in parallel and drops <b>200–400 candidates</b> into the Find page — going viral, selling in volume, newly scaling ads, seasonal, last year\'s window, early upcomers. Filters only for liability. Scores as a sort aid, never a recommendation.'],
+    ['/product-check','always deep','Runs the full six-source research pass on the shortlist you saved. Google Trends, TikTok, Meta Ad Library, Pinterest, Amazon, competitor stores → five-factor rubric, 0–100, verdict. No quick mode.'],
+    ['/product-deep-dive','placeholder','Everything about the one product you commit to — competitor teardown, ad teardown, angles, pricing, objections, seasonality, risk.']]],
+  ['Source',[
+    ['/product-source','you pick one','Finds 8–15 listings including close variants, vets against sold count, stock, ship time and rating, researches the competitor band and <b>sets your retail price and tiers</b>. Shows live links; you choose. Writes the economics every ads decision later reads.']]],
+  ['Brand',[
+    ['/brand-kit','three options','Three thorough, genuinely different directions — names, palette, type, voice, a written hero headline and a logo prompt each. You pick one, or mix.']]],
+  ['Images',[
+    ['/image-bank','gated','Three test images to confirm the brand lands → a ~50-shot plan shaped by your feedback → parallel generation across ChatGPT threads. People using the product is the largest group.']]],
+  ['Store',[
+    ['/store-setup','commerce first','A bought Shopify plan to a store that can take a real first sale — markets, currency, DSers import, shipping, taxes, policies, and tests that prove money moves.'],
+    ['/store-build','one pass','The <b>entire site</b>, not just the product page. Self-QA\'d until nothing is broken, then shipped as a theme zip you upload. Expect ~10 rounds.'],
+    ['/store-fix','conversion','Rules out what isn\'t the store — bots, sample size, inactive markets, dead buttons — then fixes the single biggest funnel leak.'],
+    ['/shopify-admin','library','Browser techniques the store skills depend on. Not run directly.']]],
+  ['Social',[
+    ['/social-connect','you create','You make and name the accounts; this builds out the profiles and registers them so posting knows where to go.'],
+    ['/creative-find','50–80 clips','Hunts TikTok, Reels and Shorts for clips that <b>actually feature your product</b>. Gallery to pick from; download the picks or copy every link.'],
+    ['/creative-video','on demand','AI UGC from footage you upload, via Veo 3.1. Not part of the standard build.'],
+    ['/social-post','one platform','Schedules 4×/day at randomised times with a different caption every post. Instagram and Facebook need ads setup done first.']]],
+  ['Ads',[
+    ['/ads-setup','once per store','Meta connector, Business Manager, Page, Instagram, ad account, pixel, CAPI — and verifies a real <b>Purchase event</b> before anything launches.'],
+    ['/ads-run','one question','Reads HQ for everything, asks only your budget ($50/day default), builds campaign, ad sets and every ad, publishes paused.'],
+    ['/ads-optimize','every 2–3 days','Kill / hold / graduate — and the <b>why</b> analysis that tells you what creative to make next.']]],
+  ['Run',[
+    ['/hq-refresh','7am + 2pm','Pulls live data, recomputes break-even, rebuilds this dashboard.'],
+    ['/sales-sync','truth','Shopify Reports through the browser. Shopify owns revenue, Meta owns spend.'],
+    ['/hq-new-store','new brand','A clean section so a second brand never inherits the first one\'s pixel or media.']]]
+];
+V.workflow = () => `<div class="sec">
+  <div class="sechead"><h2>What every skill does</h2>
+  <span class="sub">Click any name to copy it</span></div>
+  ${WORKFLOW.map(([stage,rows])=>`<div class="wfstage"><h3>${stage}</h3>
+    ${rows.map(([nm,tagline,ds])=>`<div class="wfrow">
+      <div><span class="nm">${nm}</span><small>${tagline}</small></div>
+      <div class="ds">${ds}</div>
+      <button class="btn sm" onclick="cp(this,'${nm}')">Copy</button>
+    </div>`).join('')}</div>`).join('')}
+</div>`;
+
+/* ---------- chart ---------- */
+function chartBlock(){
+  return `<div class="sec"><div class="panel">
+    <div class="sechead"><h2>Spend vs revenue</h2><span class="sub">Last 30 days</span></div>
+    <div style="display:flex;gap:14px;margin-bottom:10px;font-size:12px;color:var(--ink-2)">
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--s1)"></i> Spend (Meta)</span>
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--s2)"></i> Revenue (Shopify)</span>
+    </div>
+    <svg id="chart" width="100%" height="220" viewBox="0 0 640 220" preserveAspectRatio="none" style="overflow:visible"></svg>
+  </div></div>`;
+}
+function drawChart(){
+  const el=document.getElementById('chart'); if(!el||!S.series) return;
+  const spend=S.series.spend||[], rev=S.series.revenue||[];
+  if(!spend.length) return;
+  const W=640,H=220,P={t:8,r:8,b:24,l:46}, iw=W-P.l-P.r, ih=H-P.t-P.b, n=spend.length;
+  const max=Math.max(...rev,...spend)*1.1||1;
+  const X=i=>P.l+(i/Math.max(1,n-1))*iw, Y=v=>P.t+ih-(v/max)*ih;
+  const ns='http://www.w3.org/2000/svg';
+  const mk=(t,a)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+  [0,.25,.5,.75,1].forEach(f=>{const y=Y(max*f);
+    el.appendChild(mk('line',{x1:P.l,y1:y,x2:W-P.r,y2:y,stroke:'var(--grid)','stroke-width':1}));
+    const t=mk('text',{x:P.l-8,y:y+4,'text-anchor':'end',fill:'var(--ink-3)','font-size':10.5});
+    t.textContent='$'+Math.round(max*f); el.appendChild(t);});
+  const path=d=>d.map((v,i)=>(i?'L':'M')+X(i)+' '+Y(v)).join(' ');
+  const area=d=>path(d)+` L ${X(n-1)} ${Y(0)} L ${X(0)} ${Y(0)} Z`;
+  el.appendChild(mk('path',{d:area(rev),fill:'var(--s2)','fill-opacity':.10}));
+  el.appendChild(mk('path',{d:area(spend),fill:'var(--s1)','fill-opacity':.12}));
+  el.appendChild(mk('path',{d:path(rev),fill:'none',stroke:'var(--s2)','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  el.appendChild(mk('path',{d:path(spend),fill:'none',stroke:'var(--s1)','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'}));
+  const ch=mk('line',{y1:P.t,y2:P.t+ih,stroke:'var(--axis)','stroke-width':1,opacity:0}); el.appendChild(ch);
+  const tt=document.getElementById('tt');
+  el.addEventListener('mousemove',e=>{
+    const b=el.getBoundingClientRect(); const px=(e.clientX-b.left)/b.width*W;
+    let i=Math.round((px-P.l)/iw*(n-1)); i=Math.max(0,Math.min(n-1,i));
+    ch.setAttribute('x1',X(i)); ch.setAttribute('x2',X(i)); ch.setAttribute('opacity',1);
+    tt.innerHTML=`<b>Day ${i+1}</b>
+      <div class="r">Spend<span>${money(spend[i])}</span></div>
+      <div class="r">Revenue<span>${money(rev[i])}</span></div>
+      <div class="r">ROAS<span>${spend[i]?(rev[i]/spend[i]).toFixed(2):'—'}</span></div>`;
+    tt.style.opacity=1; tt.style.left=(e.clientX+14)+'px'; tt.style.top=(e.clientY-10)+'px';
+  });
+  el.addEventListener('mouseleave',()=>{tt.style.opacity=0;ch.setAttribute('opacity',0)});
+}
+
+/* ---------- router ---------- */
+let route = (location.hash||'#today').slice(1);
+const TITLES={today:'Today',money:'Money',pipeline:'Pipeline',hunt:'Find products',
+  sourcing:'Source',brand:'Brand',images:'Images',store:'Store',social:'Social',
+  ads:'Ads',vault:'Vault',workflow:'Workflow'};
+function go(v){ route=v; location.hash='#'+v; render(); }
+function render(){
+  document.getElementById('title').textContent = TITLES[route]||'Today';
+  document.getElementById('view').innerHTML = (V[route]||V.today)();
+  drawNav();
+  if(route==='money') drawChart();
+}
+function drawStores(){
+  const el=document.getElementById('stores');
+  if(S.stores.length<2){ el.innerHTML=''; return; }
+  el.innerHTML = `<button class="chip ${store==='all'?'on':''}" data-s="all">All stores</button>` +
+    S.stores.map(s=>`<button class="chip ${store===s.id?'on':''}" data-s="${esc(s.id)}">${esc(s.name)}</button>`).join('');
+  el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{store=c.dataset.s;drawStores();render()});
+}
+function drawStamp(){
+  const el=document.getElementById('stamp');
+  el.innerHTML = S.syncedAt
+    ? `<b>Synced ${esc(S.syncedAt)}</b>${esc(S.sources.summary||'Meta live · Shopify snapshot')}`
+    : `<b>Never synced</b>Run /hq-refresh`;
+}
+window.addEventListener('hashchange',()=>{route=(location.hash||'#today').slice(1);render()});
+drawStores(); drawStamp(); render();
+</script>
+</body>
+</html>
